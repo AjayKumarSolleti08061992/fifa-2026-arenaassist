@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA World Cup 2026 - Stadium Operations & Fan AI Portal</title>
+    <!-- Include Stylesheet -->
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- App Header with Branding, View Switchers, and Accessibility -->
+        <header class="glass-card">
+            <div class="brand">
+                <span class="brand-badge">FIFA 2026</span>
+                <div>
+                    <h1>ArenaAssist™</h1>
+                    <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px;">Stadium Intelligence & Multilingual Companion</p>
+                </div>
+            </div>
+            
+            <!-- View Tabs -->
+            <div class="view-tabs">
+                <button id="btn-fan-view" class="tab-btn active" onclick="switchView('fan')">
+                    <span>🏟️</span> Fan Portal
+                </button>
+                <button id="btn-staff-view" class="tab-btn" onclick="switchView('staff')">
+                    <span>⚙️</span> Staff Control Room
+                </button>
+            </div>
+            
+            <!-- Accessibility Dashboard Controls -->
+            <div class="accessibility-bar">
+                <div class="toggle-container">
+                    <span>Aa</span> Large Text
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-large-text" onchange="toggleAccessibilitySetting('large-text')">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-container">
+                    <span>👁️</span> High Contrast
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-high-contrast" onchange="toggleAccessibilitySetting('high-contrast')">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="toggle-container">
+                    <span>🔊</span> Voice Output
+                    <label class="switch">
+                        <input type="checkbox" id="toggle-voice-assist">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+        </header>
+
+        <!-- Live Telemetry Status Row -->
+        <div class="metrics-row">
+            <!-- Metric 1: Capacity -->
+            <div class="glass-card metric-card emerald">
+                <div class="metric-icon-box">👥</div>
+                <div class="metric-info">
+                    <div class="metric-label">Stadium Occupancy</div>
+                    <div class="metric-value" id="metric-occupancy">-- %</div>
+                </div>
+            </div>
+            <!-- Metric 2: Average Wait time -->
+            <div class="glass-card metric-card cyan">
+                <div class="metric-icon-box">⏱️</div>
+                <div class="metric-info">
+                    <div class="metric-label">Avg Gate Queue Time</div>
+                    <div class="metric-value" id="metric-wait-time">-- min</div>
+                </div>
+            </div>
+            <!-- Metric 3: Time Remaining to Kickoff -->
+            <div class="glass-card metric-card gold" id="card-transit-delay">
+                <div class="metric-icon-box">⏳</div>
+                <div class="metric-info">
+                    <div class="metric-label">Time to Kickoff</div>
+                    <div class="metric-value" id="metric-transit">--:--:--</div>
+                </div>
+            </div>
+            <!-- Metric 4: Eco score -->
+            <div class="glass-card metric-card emerald">
+                <div class="metric-icon-box">♻️</div>
+                <div class="metric-info">
+                    <div class="metric-label">Sustainability points</div>
+                    <div class="metric-value" id="metric-eco">-- pts</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace Area -->
+        <div class="dashboard-grid">
+            
+            <!-- Left Column: Spatial Operations Map -->
+            <div class="glass-card map-container">
+                <div class="map-header">
+                    <h3>Stadium Spatial Layout <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: normal; margin-left: 10px;">(Sync: <span id="sync-countdown">5</span>s)</span></h3>
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: var(--accent-emerald);"></div> Normal
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: var(--accent-gold);"></div> Congested
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: var(--accent-cyan);"></div> Accessibility Priority
+                        </div>
+                    </div>
+                </div>
+                
+                <p style="font-size: 0.8rem; color: var(--text-secondary);">
+                    Click on a gate indicator to inspect access telemetry or project safety routes.
+                </p>
+
+                <!-- Interactive SVG Stadium Representation -->
+                <div class="stadium-svg-wrapper">
+                    <svg viewBox="0 0 400 400" class="stadium-svg">
+                        <!-- Background glow grid -->
+                        <defs>
+                            <radialGradient id="field-glow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="rgba(16, 185, 129, 0.2)" />
+                                <stop offset="100%" stop-color="rgba(0, 0, 0, 0)" />
+                            </radialGradient>
+                        </defs>
+                        
+                        <!-- Stadium Outer Bounds -->
+                        <circle cx="200" cy="200" r="175" fill="none" stroke="rgba(255, 255, 255, 0.03)" stroke-width="2" />
+                        
+                        <!-- Main Arena Structure -->
+                        <rect x="70" y="70" width="260" height="260" rx="130" ry="130" fill="rgba(16, 22, 46, 0.5)" stroke="rgba(255, 255, 255, 0.1)" stroke-width="4" />
+                        
+                        <!-- Seating Tiers -->
+                        <rect x="95" y="95" width="210" height="210" rx="105" ry="105" fill="none" stroke="rgba(255, 255, 255, 0.05)" stroke-width="16" />
+                        <rect x="120" y="120" width="160" height="160" rx="80" ry="80" fill="none" stroke="rgba(255, 255, 255, 0.07)" stroke-width="12" />
+                        
+                        <!-- Pitch Field -->
+                        <rect x="155" y="135" width="90" height="130" rx="6" fill="url(#field-glow)" stroke="rgba(16, 185, 129, 0.3)" stroke-width="2" />
+                        <line x1="155" y1="200" x2="245" y2="200" stroke="rgba(16, 185, 129, 0.3)" stroke-width="1.5" />
+                        <circle cx="200" cy="200" r="22" fill="none" stroke="rgba(16, 185, 129, 0.3)" stroke-width="1.5" />
+                        
+                        <!-- Accessibility Access Points (Internal Ramp) -->
+                        <circle cx="200" cy="280" r="8" fill="none" stroke="var(--accent-cyan)" stroke-width="2" stroke-dasharray="2" />
+                        <text x="200" y="283" font-family="var(--font-main)" font-size="8" fill="var(--accent-cyan)" font-weight="700" text-anchor="middle">♿ Ramps</text>
+
+                        <!-- Dynamic Navigation Paths (Dotted / Dashed animated paths) -->
+                        <!-- Route from Station to Gate A (East) -->
+                        <path id="path-general" d="M 360 340 L 330 200" fill="none" stroke="var(--accent-emerald)" stroke-width="3" stroke-linecap="round" class="nav-path" />
+                        
+                        <!-- Route from Station to Gate B (South Accessibility) -->
+                        <path id="path-accessibility" d="M 360 340 C 310 350, 260 350, 200 330" fill="none" stroke="var(--accent-cyan)" stroke-width="3" stroke-linecap="round" class="nav-path" />
+                        
+                        <!-- Internal Route from Gate B to Ramps -->
+                        <path id="path-internal-ramp" d="M 200 330 L 200 288" fill="none" stroke="var(--accent-cyan)" stroke-width="2.5" stroke-linecap="round" class="nav-path" />
+
+                        <!-- Gates Indicators -->
+                        <!-- Gate A: East -->
+                        <g id="svg-gate-Gate-A" class="gate-indicator" onclick="inspectGate('Gate A')">
+                            <circle cx="330" cy="200" r="14" fill="rgba(16, 185, 129, 0.2)" stroke="var(--accent-emerald)" stroke-width="2" />
+                            <circle cx="330" cy="200" r="22" class="gate-pulse" fill="none" stroke="var(--accent-emerald)" stroke-width="1" />
+                            <text x="330" y="204" font-family="var(--font-main)" font-size="11" font-weight="800" fill="var(--text-primary)" text-anchor="middle">A</text>
+                        </g>
+                        
+                        <!-- Gate B: South (Accessibility priority) -->
+                        <g id="svg-gate-Gate-B" class="gate-indicator" onclick="inspectGate('Gate B')">
+                            <circle cx="200" cy="330" r="14" fill="rgba(6, 182, 212, 0.2)" stroke="var(--accent-cyan)" stroke-width="2" />
+                            <circle cx="200" cy="330" r="22" class="gate-pulse" fill="none" stroke="var(--accent-cyan)" stroke-width="1" />
+                            <text x="200" y="334" font-family="var(--font-main)" font-size="11" font-weight="800" fill="var(--text-primary)" text-anchor="middle">B</text>
+                        </g>
+                        
+                        <!-- Gate C: West -->
+                        <g id="svg-gate-Gate-C" class="gate-indicator" onclick="inspectGate('Gate C')">
+                            <circle cx="70" cy="200" r="14" fill="rgba(245, 158, 11, 0.2)" stroke="var(--accent-gold)" stroke-width="2" />
+                            <circle cx="70" cy="200" r="22" class="gate-pulse" fill="none" stroke="var(--accent-gold)" stroke-width="1" />
+                            <text x="70" y="204" font-family="var(--font-main)" font-size="11" font-weight="800" fill="var(--text-primary)" text-anchor="middle">C</text>
+                        </g>
+                        
+                        <!-- Gate D: North -->
+                        <g id="svg-gate-Gate-D" class="gate-indicator" onclick="inspectGate('Gate D')">
+                            <circle cx="200" cy="70" r="14" fill="rgba(16, 185, 129, 0.2)" stroke="var(--accent-emerald)" stroke-width="2" />
+                            <circle cx="200" cy="70" r="22" class="gate-pulse" fill="none" stroke="var(--accent-emerald)" stroke-width="1" />
+                            <text x="200" y="74" font-family="var(--font-main)" font-size="11" font-weight="800" fill="var(--text-primary)" text-anchor="middle">D</text>
+                        </g>
+                        
+                        <!-- Meadowlands Rail Hub Symbol -->
+                        <g id="svg-rail-hub">
+                            <rect x="330" y="325" width="55" height="26" rx="6" fill="rgba(255, 255, 255, 0.08)" stroke="rgba(255, 255, 255, 0.15)" stroke-width="1" />
+                            <text x="358" y="341" font-family="var(--font-main)" font-size="9" fill="var(--text-primary)" font-weight="700" text-anchor="middle">Transit</text>
+                        </g>
+                    </svg>
+                </div>
+                
+                <!-- Dynamic Interactive Gate Panel info -->
+                <div id="gate-info-panel" style="padding: 10px 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 12px; margin-top: 10px;">
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">Inspection telemetry:</span>
+                    <h4 style="margin: 4px 0;" id="inspected-gate-title">Select a Gate</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary);" id="inspected-gate-details">Click a gate letter on the layout above to load sensor status details.</p>
+                </div>
+            </div>
+
+            <!-- Right Column: Contextual Fan or Staff Workspace Panels -->
+            <div class="right-panel-wrapper">
+                
+                <!-- VIEW 1: FAN PORTAL PANEL -->
+                <div id="panel-fan-view" class="view-panel">
+                    
+                    <!-- Chat window -->
+                    <div class="glass-card chat-window" style="margin-bottom: 1.5rem;">
+                        <div class="chat-header">
+                            <div class="chat-subheader">
+                                <div class="chat-avatar">🤖</div>
+                                <div>
+                                    <h4 style="font-size: 0.95rem;">Fan Assistant Companion</h4>
+                                    <span style="font-size: 0.7rem; color: var(--accent-emerald);">● Online (Gemini AI Support)</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Language translation switcher -->
+                            <select id="select-language" class="language-selector">
+                                <option value="English">🇺🇸 English</option>
+                                <option value="Spanish">🇪🇸 Español</option>
+                                <option value="French">🇫🇷 Français</option>
+                                <option value="Japanese">🇯🇵 日本語</option>
+                                <option value="German">🇩🇪 Deutsch</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Messages Body -->
+                        <div class="chat-messages" id="fan-messages">
+                            <div class="message-bubble assistant">
+                                ¡Welcome to MetLife Stadium for the FIFA World Cup 2026! 🏟️ 
+                                I am your AI Arena Companion. Ask me for directions, transit times, accessibility options, or how to get points for recycling your cups.
+                            </div>
+                        </div>
+
+                        <!-- Quick Prompts list -->
+                        <div class="quick-prompts">
+                            <button class="prompt-tag" onclick="submitQuickPrompt('Where is the accessibility ramp?')">♿ Accessibility entry</button>
+                            <button class="prompt-tag" onclick="submitQuickPrompt('How do I earn eco rewards?')">♻️ Eco points guide</button>
+                            <button class="prompt-tag" onclick="submitQuickPrompt('What is the train schedule today?')">🚆 Train route delays</button>
+                            <button class="prompt-tag" onclick="submitQuickPrompt('Where can I refill my water bottle?')">💧 Water refills</button>
+                        </div>
+                        
+                        <!-- Input Bar -->
+                        <div class="chat-input-wrapper">
+                            <input type="text" id="input-fan-query" class="chat-input" placeholder="Ask ArenaAssist about your visit..." onkeydown="if(event.key === 'Enter') submitFanChat()">
+                            <button class="send-btn" onclick="submitFanChat()">Send</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Fan Sustainability Tracker Box -->
+                    <div class="glass-card">
+                        <h3 style="margin-bottom: 8px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                            <span>♻️</span> Fan Eco-Score Tracker
+                        </h3>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+                            Help make the World Cup green! Check off sustainability activities to earn points and claim awards at stadium shops.
+                        </p>
+                        <div class="eco-list">
+                            <label class="eco-item">
+                                <input type="checkbox" id="eco-cup" onchange="toggleEcoPoints(10)">
+                                <span>Recycled tournament plastic souvenir cup (+10 pts)</span>
+                            </label>
+                            <label class="eco-item">
+                                <input type="checkbox" id="eco-transit" onchange="toggleEcoPoints(25)">
+                                <span>Arrived via public transit (NJ Transit) (+25 pts)</span>
+                            </label>
+                            <label class="eco-item">
+                                <input type="checkbox" id="eco-water" onchange="toggleEcoPoints(10)">
+                                <span>Used concession water refill station (+10 pts)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Report Incident Box -->
+                    <div class="glass-card" style="margin-top: 1.5rem;">
+                        <h3 style="margin-bottom: 8px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                            <span>⚠️</span> Report Venue Incident
+                        </h3>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+                            See a bottleneck, safety hazard, or medical concern? Alert the Stadium Control Room immediately.
+                        </p>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; gap: 8px;">
+                                <select id="incident-type" class="language-selector" style="flex-grow: 1; padding: 8px;">
+                                    <option value="Crowd Congestion">👥 Crowd Congestion</option>
+                                    <option value="Medical Concern">🩺 Medical Concern</option>
+                                    <option value="Facility Issue">🔧 Facility/Spill Issue</option>
+                                    <option value="Security Threat">🛡️ Security Incident</option>
+                                </select>
+                                <input type="text" id="incident-location" class="chat-input" placeholder="Location (e.g. Sec 124)" style="max-width: 140px; padding: 8px;">
+                            </div>
+                            <textarea id="incident-desc" class="textarea-broadcast" style="height: 50px; font-size: 0.85rem;" placeholder="Brief details of the incident..."></textarea>
+                            <button class="send-btn" style="width: 100%; padding: 8px; font-size: 0.85rem;" onclick="submitIncidentReport()">
+                                Submit Alert to Control Room
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 2: STAFF OPERATIONS PANEL -->
+                <div id="panel-staff-view" class="view-panel" style="display: none;">
+                    
+                    <!-- Alert Dashboard & AI Command Center -->
+                    <div class="glass-card" style="margin-bottom: 1.5rem;">
+                        <h3>🚨 Venue Operations Alarm Feed</h3>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+                            Real-time sensor alarms. Click "AI Mitigation Plan" to query the Gemini advisor on response protocols.
+                        </p>
+                        
+                        <div class="alerts-feed-wrapper" id="staff-alerts-list">
+                            <!-- Populated Dynamically -->
+                        </div>
+                        
+                        <!-- Simulator controls to test staff reactions -->
+                        <div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 10px;">
+                            <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">Simulate Live Stadium Alarms:</span>
+                            <div class="floating-simulation-controls">
+                                <button class="simulation-btn" onclick="triggerAlertSimulation('Elevator Outage', 'medium', 'Elevator B-2 serving wheelchair seating Tier 2 is unresponsive.')">⚠️ Elevator Outage</button>
+                                <button class="simulation-btn" onclick="triggerAlertSimulation('Transit Overcrowding', 'high', 'Extreme pedestrian buildup at Meadowlands Rail exit.')">🚨 Transit Congestion</button>
+                                <button class="simulation-btn" onclick="triggerAlertSimulation('Medical Dispatch', 'low', 'Spectator reports heat fatigue near Section 112.')">🩺 Medical Event</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Staff Advisor Chatbot Console -->
+                    <div class="glass-card chat-window" style="margin-bottom: 1.5rem; height: 380px;">
+                        <div class="chat-header">
+                            <div class="chat-subheader">
+                                <div class="chat-avatar" style="background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-danger) 100%);">🛠️</div>
+                                <div>
+                                    <h4 style="font-size: 0.95rem;">Operations Copilot Chat</h4>
+                                    <span style="font-size: 0.7rem; color: var(--accent-gold);">● Control Advisor (Gemini AI Support)</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-messages" id="staff-messages">
+                            <div class="message-bubble assistant">
+                                Operations Advisor online. I have analyzed active stadium metrics. Ask me to simulate standard procedures or outline crowd mitigation measures.
+                            </div>
+                        </div>
+
+                        <div class="chat-input-wrapper">
+                            <input type="text" id="input-staff-query" class="chat-input" placeholder="Query crowd control protocols or alert responses..." onkeydown="if(event.key === 'Enter') submitStaffChat()">
+                            <button class="send-btn" style="background: linear-gradient(135deg, var(--accent-gold) 0%, #d97706 100%);" onclick="submitStaffChat()">Query AI</button>
+                        </div>
+                    </div>
+
+                    <!-- Staff Announcement Broadcaster -->
+                    <div class="glass-card">
+                        <h3 style="margin-bottom: 8px;">📢 Multilingual safety announcer</h3>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 12px;">
+                            Compose standard announcements and use GenAI to instantly translate/template broadcasts.
+                        </p>
+                        
+                        <div class="announcement-box">
+                            <textarea id="announcement-raw-text" class="textarea-broadcast" placeholder="Example: Attention all fans. Gate C is currently experiencing long lines. Please proceed to Gate D for faster entry."></textarea>
+                            
+                            <div class="lang-grid">
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="lang-es" checked> Español (Spanish)
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="lang-fr" checked> Français (French)
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="lang-ja"> 日本語 (Japanese)
+                                </label>
+                                <label class="checkbox-container">
+                                    <input type="checkbox" id="lang-de"> Deutsch (German)
+                                </label>
+                            </div>
+                            
+                            <button class="send-btn" style="width: 100%; padding: 10px;" onclick="generateAnnouncements()">
+                                Compile Multilingual Broadcast
+                            </button>
+                            
+                            <div class="announcement-output" id="announcement-result">
+                                Resulting localized broadcasts will compile here...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Include Javascript logic -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
