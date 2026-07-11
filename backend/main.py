@@ -11,7 +11,7 @@ import time
 from typing import Dict, Any, List, Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -218,20 +218,33 @@ def toggle_alert(payload: AlertToggleRequest) -> Dict[str, Any]:
 
 # --- Static Files & Index Routes ---
 
-# Ensure frontend directory exists before mounting
+# Ensure frontend directory exists before mounting (robust for read-only systems)
 if not os.path.exists(FRONTEND_DIR):
-    os.makedirs(FRONTEND_DIR, exist_ok=True)
+    try:
+        os.makedirs(FRONTEND_DIR, exist_ok=True)
+    except OSError:
+        # Handle read-only file system gracefully (common in serverless)
+        pass
 
-# Mount the static files (CSS, JS, assets) under /static
-app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+# Mount the static files (CSS, JS, assets) under /static if the directory exists
+if os.path.exists(FRONTEND_DIR):
+    app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
 
 
 @app.get("/")
-def get_index() -> FileResponse:
-    """Serve the primary HTML5 single-page application dashboard."""
+def get_index():
+    """Serve the primary HTML5 single-page application dashboard.
+
+    Gracefully falls back to inline HTML if the frontend directory is not writable
+    or the file does not exist on a read-only serverless environment.
+    """
     index_path = os.path.join(FRONTEND_DIR, "index.html")
     if not os.path.exists(index_path):
         # Create a placeholder if not present yet to prevent HTTP 500 error
-        with open(index_path, "w", encoding="utf-8") as f:
-            f.write("<h1>Loading FIFA 2026 ArenaAssist Frontend...</h1>")
+        try:
+            with open(index_path, "w", encoding="utf-8") as f:
+                f.write("<h1>Loading FIFA 2026 ArenaAssist Frontend...</h1>")
+        except OSError:
+            # If the filesystem is read-only, return a direct HTMLResponse
+            return HTMLResponse("<h1>Loading FIFA 2026 ArenaAssist Frontend...</h1>")
     return FileResponse(index_path)
