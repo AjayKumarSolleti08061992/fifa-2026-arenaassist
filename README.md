@@ -57,6 +57,12 @@ uvicorn main:app --host localhost --port 8000
 ### 5. Open the App
 Navigate to [http://localhost:8000/](http://localhost:8000/) in your browser.
 
+### 6. Run the Test Suite
+To verify the backend API logic and routing, run the automated test suite:
+```bash
+python -m pytest backend/tests/
+```
+
 ---
 
 ## 📁 Project Structure
@@ -65,7 +71,8 @@ Navigate to [http://localhost:8000/](http://localhost:8000/) in your browser.
 ├── backend/
 │   ├── main.py              # FastAPI server & REST endpoints
 │   ├── gemini_helper.py     # Gemini API integration helper
-│   └── requirements.txt     # Python dependencies
+│   ├── requirements.txt     # Python dependencies
+│   └── tests/               # Automated unit tests
 ├── frontend/
 │   ├── index.html           # Single-page application layout
 │   ├── styles.css           # Glassmorphic premium UI theme
